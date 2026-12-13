@@ -102,27 +102,25 @@ export default function App() {
       },
     });
 
-    // Recalcula posiciones cuando el alto de la página cambia (fuentes, fotos, barra del móvil)
+    // Recalcula posiciones cuando cambia el alto de la página (fuentes, carga completa).
+    // En táctil (iPhone) NO se recalcula mientras se desliza: Safari frena el scroll y lo
+    // devuelve atrás. Las fotos tienen proporción fija, así que no cambian el alto.
+    if (!smoother) ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'DOMContentLoaded,load' });
     let pending = 0;
     const refresh = () => {
       window.clearTimeout(pending);
       pending = window.setTimeout(() => ScrollTrigger.refresh(), 150);
     };
     document.fonts.ready.then(refresh);
-    window.addEventListener('load', refresh);
-    const onImg = (e: Event) => (e.target as HTMLElement).tagName === 'IMG' && refresh();
-    document.addEventListener('load', onImg, true);
-    const ro = new ResizeObserver(refresh);
-    ro.observe(contentRef.current!);
+    const ro = smoother ? new ResizeObserver(refresh) : null;
+    ro?.observe(contentRef.current!);
     return () => {
       triggers.forEach((t) => t.kill());
       heroTrigger.kill();
       curtain.scrollTrigger?.kill();
       smoother?.kill();
       window.clearTimeout(pending);
-      window.removeEventListener('load', refresh);
-      document.removeEventListener('load', onImg, true);
-      ro.disconnect();
+      ro?.disconnect();
       wrapper.removeEventListener('scroll', keepWrapperStill);
       wrapper.removeEventListener('mousedown', noFocusScrollOnMouse);
       wrapper.removeEventListener('focusin', followKeyboardFocus);

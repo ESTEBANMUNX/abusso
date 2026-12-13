@@ -115,7 +115,14 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
       applyScale();
     };
 
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '0px 0px 0px 0px' });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        // Fuera del lookbook el lienzo se oculta: en iPhone libera memoria gráfica.
+        canvasEl.style.visibility = visible ? '' : 'hidden';
+      },
+      { rootMargin: '0px 0px 0px 0px' }
+    );
 
     Promise.all(
       images.map(
