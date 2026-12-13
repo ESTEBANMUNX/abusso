@@ -94,7 +94,9 @@ export function ProductCard({ product, soon = false, className = '', artClassNam
         <span className="label tnum">{soon ? product.note : product.code}</span>
         {!soon && <span className="label truncate text-[#121212]/55">{product.brand ?? product.note}</span>}
       </div>
-      <div ref={artRef} className={`card-art relative mx-4 mt-2 ${photo ? 'aspect-[4/5] overflow-hidden rounded-[10px] bg-[#dcddd8]' : 'aspect-[5/6]'} ${artClassName}`}>
+      <div ref={artRef} className={`card-art relative mx-4 mt-2 shrink-0 ${photo ? 'overflow-hidden rounded-[10px] bg-[#dcddd8]' : 'aspect-[5/6]'} ${artClassName}`}>
+        {/* Proporción 4:5 con relleno: Safari de iPhone no siempre respeta aspect-ratio en flex */}
+        {photo && <div aria-hidden style={{ paddingTop: '125%' }} />}
         {!photo && (
           <>
             {/* cotas de la ficha técnica */}
@@ -103,7 +105,7 @@ export function ProductCard({ product, soon = false, className = '', artClassNam
             <span aria-hidden className="absolute right-0 bottom-[-3px] h-[7px] w-px bg-[#121212]/40" />
           </>
         )}
-        <Flat product={product} className="card-flat h-full w-full object-cover" />
+        <Flat product={product} className={`card-flat ${photo ? 'absolute inset-0' : ''} h-full w-full object-cover`} />
       </div>
       <div className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-4">
         <div>
