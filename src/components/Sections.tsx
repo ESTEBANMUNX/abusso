@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Category } from '@/data/products';
-import { gsap, ScrollTrigger, SplitText, prefersReducedMotion, finePointer } from '@/lib/gsap';
+import { gsap, ScrollTrigger, SplitText, prefersReducedMotion, finePointer, reveal } from '@/lib/gsap';
 import { ProductCard, ProductRow } from './ProductCard';
 import { Flat } from './Flat';
 
@@ -9,20 +9,11 @@ function SectionHead({ cat, tone = 'light' }: { cat: Category; tone?: 'light' | 
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!ref.current || prefersReducedMotion()) return;
-    let split: SplitText | null = null;
-    const ctx = gsap.context(() => {
-      split = new SplitText(ref.current!, { type: 'words,chars', mask: 'chars' });
-      gsap.from(split.chars, {
-        yPercent: 105,
-        duration: 0.9,
-        ease: 'expo.out',
-        stagger: 0.028,
-        scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true },
-      });
-    });
+    const split = new SplitText(ref.current, { type: 'words,chars', mask: 'chars' });
+    const undo = reveal(split.chars, ref.current, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.028 });
     return () => {
-      ctx.revert();
-      split?.revert();
+      undo();
+      split.revert();
     };
   }, []);
   return (
@@ -98,17 +89,10 @@ function FlipSection({ cat }: { cat: Category }) {
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const cards = gsap.utils.toArray<HTMLElement>(gridRef.current!.children);
+    let enter = () => {};
     const ctx = gsap.context(() => {
       if (!prefersReducedMotion()) {
-        gsap.from(cards, {
-          rotateY: -75,
-          opacity: 0,
-          transformOrigin: '0% 50%',
-          duration: 1.1,
-          ease: 'expo.out',
-          stagger: 0.09,
-          scrollTrigger: { trigger: gridRef.current, start: 'top 80%', once: true },
-        });
+        enter = reveal(cards, gridRef.current, { rotateY: -75, opacity: 0, transformOrigin: '0% 50%', duration: 1.1, ease: 'expo.out', stagger: 0.09 });
       }
     });
     const cleanups: (() => void)[] = [];
@@ -136,6 +120,7 @@ function FlipSection({ cat }: { cat: Category }) {
       });
     }
     return () => {
+      enter();
       ctx.revert();
       cleanups.forEach((f) => f());
     };
@@ -257,13 +242,7 @@ function ParallaxSection({ cat }: { cat: Category }) {
       cols.forEach((c, i) => {
         gsap.fromTo(c, { y: speeds[i % 3] }, { y: -speeds[i % 3], ease: 'none', scrollTrigger: { trigger: gridRef.current, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
-      gsap.from(gridRef.current!.querySelectorAll('.card-art'), {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        duration: 1.2,
-        ease: 'expo.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: gridRef.current, start: 'top 75%', once: true },
-      });
+      return reveal(gridRef.current!.querySelectorAll('.card-art'), gridRef.current, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'expo.out', stagger: 0.12 });
     });
     return () => mm.revert();
   }, []);
@@ -297,16 +276,12 @@ function SwatchSection({ cat }: { cat: Category }) {
           gsap.to(tween, { timeScale: s.direction, duration: 1.2, delay: 0.25, ease: 'power2.out' });
         },
       });
-      gsap.from(gridRef.current!.children, {
-        y: 80,
-        opacity: 0,
-        duration: 1,
-        ease: 'expo.out',
-        stagger: 0.07,
-        scrollTrigger: { trigger: gridRef.current, start: 'top 82%', once: true },
-      });
     });
-    return () => ctx.revert();
+    const undo = reveal(gridRef.current!.children, gridRef.current, { y: 80, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07 });
+    return () => {
+      undo();
+      ctx.revert();
+    };
   }, []);
   const word = 'Felpa pesada · Hombro caído · Capucha doble · ';
   return (
@@ -337,16 +312,10 @@ function MagnetSection({ cat }: { cat: Category }) {
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const cards = gsap.utils.toArray<HTMLElement>(gridRef.current!.children);
+    let enter = () => {};
     const ctx = gsap.context(() => {
       if (!prefersReducedMotion()) {
-        gsap.from(cards, {
-          scale: 0.9,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'expo.out',
-          stagger: { each: 0.06, from: 'center' },
-          scrollTrigger: { trigger: gridRef.current, start: 'top 82%', once: true },
-        });
+        enter = reveal(cards, gridRef.current, { scale: 0.9, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: { each: 0.06, from: 'center' } });
       }
     });
     const cleanups: (() => void)[] = [];
@@ -378,6 +347,7 @@ function MagnetSection({ cat }: { cat: Category }) {
       });
     }
     return () => {
+      enter();
       ctx.revert();
       cleanups.forEach((f) => f());
     };

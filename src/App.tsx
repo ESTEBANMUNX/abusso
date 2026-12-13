@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Toaster } from 'sonner';
 import { categories } from '@/data/products';
-import { gsap, ScrollTrigger, ScrollSmoother, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, ScrollTrigger, ScrollSmoother, prefersReducedMotion, finePointer } from '@/lib/gsap';
 import { CartDrawer, CartProvider } from '@/components/cart';
 import { Lookbook } from '@/components/Lookbook';
 import { CategorySection } from '@/components/Sections';
@@ -40,9 +40,11 @@ export default function App() {
   const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
-    const smoother = prefersReducedMotion()
-      ? null
-      : ScrollSmoother.create({ wrapper: wrapperRef.current!, content: contentRef.current!, smooth: 1.4, smoothTouch: 0.1, effects: false });
+    // En pantallas táctiles (iPhone, navegador de Instagram) el scroll nativo es más fiable.
+    const smoother =
+      prefersReducedMotion() || !finePointer()
+        ? null
+        : ScrollSmoother.create({ wrapper: wrapperRef.current!, content: contentRef.current!, smooth: 1.4, effects: false });
 
     // ScrollSmoother mueve el contenido con transform dentro de un contenedor fijo.
     // Si el navegador enfoca un control, intenta desplazar ese contenedor y todo salta:
@@ -100,13 +102,27 @@ export default function App() {
       },
     });
 
-    const refresh = () => ScrollTrigger.refresh();
+    // Recalcula posiciones cuando el alto de la página cambia (fuentes, fotos, barra del móvil)
+    let pending = 0;
+    const refresh = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
     document.fonts.ready.then(refresh);
+    window.addEventListener('load', refresh);
+    const onImg = (e: Event) => (e.target as HTMLElement).tagName === 'IMG' && refresh();
+    document.addEventListener('load', onImg, true);
+    const ro = new ResizeObserver(refresh);
+    ro.observe(contentRef.current!);
     return () => {
       triggers.forEach((t) => t.kill());
       heroTrigger.kill();
       curtain.scrollTrigger?.kill();
       smoother?.kill();
+      window.clearTimeout(pending);
+      window.removeEventListener('load', refresh);
+      document.removeEventListener('load', onImg, true);
+      ro.disconnect();
       wrapper.removeEventListener('scroll', keepWrapperStill);
       wrapper.removeEventListener('mousedown', noFocusScrollOnMouse);
       wrapper.removeEventListener('focusin', followKeyboardFocus);
