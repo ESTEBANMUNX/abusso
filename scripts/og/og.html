@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url(../../public/fonts/archivo-latin.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;background:#0b0b0c;overflow:hidden;font-family:A,sans-serif;color:#edeee9}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(237,238,233,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(237,238,233,.06) 1px,transparent 1px);background-size:30px 30px;-webkit-mask:radial-gradient(ellipse at 50% 42%,#000 30%,transparent 75%)}
+.top{position:absolute;top:26px;left:36px;right:36px;display:flex;justify-content:space-between;font-stretch:62%;font-weight:700;font-size:17px;letter-spacing:.14em;text-transform:uppercase}
+.top b{font-weight:800;color:#C7E14B}
+.scene{position:absolute;left:0;right:0;top:50px;height:372px;perspective:1100px;perspective-origin:50% 0%}
+.cyl{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(-520px) rotateX(-7deg) rotateY(-14deg)}
+.p{position:absolute;width:262px;height:300px;left:-131px;top:-150px;transform:rotateY(calc(var(--i)*30deg)) translateZ(489px);backface-visibility:hidden;overflow:hidden}
+.p img{width:100%;height:100%;object-fit:cover;filter:brightness(.7) saturate(1.05) contrast(1.05)}
+.p::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.35))}
+.word{position:absolute;left:0;right:0;top:172px;text-align:center;font-weight:900;font-stretch:125%;font-size:196px;line-height:.8;letter-spacing:-.04em;text-transform:uppercase;color:#edeee9;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+.tag{position:absolute;left:36px;right:36px;top:452px;display:flex;justify-content:space-between;align-items:flex-end}
+.tag h2{font-weight:900;font-stretch:125%;font-size:42px;letter-spacing:-.02em;text-transform:uppercase;line-height:.9}
+.tag p{font-size:19px;font-weight:500;color:rgba(237,238,233,.78);text-align:right;line-height:1.35}
+.strip{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex}
+.c{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 9px;font-stretch:62%;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:17px}
+.c i{font-style:normal;font-weight:600;opacity:.7;font-size:13px}
+</style></head><body><div class="grid"></div>
+<div class="top"><span>ABS—00 · Lookbook</span><span><b>●</b> Streetwear · Colombia</span></div>
+<div class="scene"><div class="cyl"><div class="p" style="--i:0"><img src="../../public/lookbook/img2.webp"></div><div class="p" style="--i:1"><img src="../../public/lookbook/img4.webp"></div><div class="p" style="--i:2"><img src="../../public/lookbook/img1.webp"></div><div class="p" style="--i:3"><img src="../../public/lookbook/img6.webp"></div><div class="p" style="--i:4"><img src="../../public/lookbook/img10.webp"></div><div class="p" style="--i:5"><img src="../../public/lookbook/img3.webp"></div><div class="p" style="--i:6"><img src="../../public/lookbook/img5.webp"></div><div class="p" style="--i:7"><img src="../../public/lookbook/img8.webp"></div><div class="p" style="--i:8"><img src="../../public/lookbook/img7.webp"></div><div class="p" style="--i:9"><img src="../../public/lookbook/img9.webp"></div><div class="p" style="--i:10"><img src="../../public/lookbook/img11.webp"></div><div class="p" style="--i:11"><img src="../../public/lookbook/img12.webp"></div></div></div>
+<div class="word">Abusso</div>
+<div class="tag"><h2>Abusa<br>del estilo</h2><p>Jeans baggy, buzos, chaquetas y más.<br>Arma tu pedido y envíalo por DM <b style="color:#edeee9">@abusso__</b></p></div>
+<div class="strip"><div class="c" style="background:#1C2A5E;color:#E9EDF8"><span>Jeans</span><i>01</i></div><div class="c" style="background:#B9BBB4;color:#111213"><span>Gorras</span><i>02</i></div><div class="c" style="background:#3E4630;color:#ECEFE3"><span>Bolsos</span><i>03</i></div><div class="c" style="background:#9E1C1C;color:#FBEDEA"><span>Tracksuits</span><i>04</i></div><div class="c" style="background:#0F3D2E;color:#E8F1EC"><span>Chaquetas</span><i>05</i></div><div class="c" style="background:#C7E14B;color:#141608"><span>Buzos</span><i>06</i></div><div class="c" style="background:#E85A1B;color:#170903"><span>Camisetas</span><i>07</i></div><div class="c" style="background:#D5D8DD;color:#0E0F11"><span>Accesorios</span><i>08</i></div></div>
+</body></html>
