@@ -9,12 +9,15 @@ function SectionHead({ cat, tone = 'light' }: { cat: Category; tone?: 'light' | 
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!ref.current || prefersReducedMotion()) return;
-    const split = new SplitText(ref.current, { type: 'words,chars', mask: 'chars' });
-    const undo = reveal(split.chars, ref.current, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.028 });
-    return () => {
-      undo();
-      split.revert();
-    };
+    const el = ref.current;
+    let split: SplitText | null = null;
+    // Las letras se separan solo cuando el título está cerca, no al abrir la página
+    return reveal(
+      () => (split = new SplitText(el, { type: 'words,chars', mask: 'chars' })).chars,
+      el,
+      { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.028 },
+      () => split?.revert()
+    );
   }, []);
   return (
     <header className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
@@ -25,7 +28,7 @@ function SectionHead({ cat, tone = 'light' }: { cat: Category; tone?: 'light' | 
         <p className="text-[1.05rem] leading-snug" style={{ color: tone === 'light' ? 'color-mix(in srgb, var(--sec-fg) 80%, transparent)' : undefined }}>
           {cat.line}
         </p>
-        <span className="label tnum" style={{ color: 'color-mix(in srgb, var(--sec-fg) 65%, transparent)' }}>
+        <span className="label tnum" style={{ color: 'color-mix(in srgb, var(--sec-fg) 82%, transparent)' }}>
           {cat.soon ? 'Pregunta por DM' : `${cat.products.length} ${cat.products.length === 1 ? 'pieza' : 'piezas'}`}
         </span>
       </div>

@@ -7,10 +7,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
-  build: {
-    // Las fuentes van incrustadas para que carguen en cualquier visor.
-    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? true : undefined),
-  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

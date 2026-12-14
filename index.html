@@ -9,10 +9,26 @@
     <meta name="description" content="Abusso: jeans, gorras, bolsos, tracksuits, chaquetas, buzos y accesorios. Arma tu pedido y envíalo por Instagram." />
     <meta property="og:title" content="Abusso — Streetwear" />
     <meta property="og:description" content="Jeans, gorras, bolsos, tracksuits, chaquetas, buzos y accesorios." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Pantalla inicial: se pinta antes de que cargue el JavaScript y React la reemplaza */
+      html, body { margin: 0; background: #0b0b0c; }
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; color: #edeee9; font-family: 'Archivo Variable', system-ui, sans-serif; text-align: center; }
+      .boot h1 { margin: 0; font-size: clamp(3rem, 12vw, 7rem); font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.9; }
+      .boot p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <div>
+          <h1>Abusso</h1>
+          <p>Tienda de ropa urbana en Colombia: jeans, gorras, bolsos, tracksuits, chaquetas, buzos, camisetas y accesorios. Pedidos por Instagram @abusso__.</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

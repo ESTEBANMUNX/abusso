@@ -1,0 +1,20 @@
+# Cabeceras de seguridad y caché. GitHub Pages ignora este archivo;
+# lo aplican Cloudflare Pages y Netlify si la tienda se publica allí.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/productos/*
+  Cache-Control: public, max-age=2592000
+
+/lookbook/*
+  Cache-Control: public, max-age=2592000

@@ -178,5 +178,5 @@ export const INSTAGRAM = 'abusso__';
 export const IG_PROFILE = `https://www.instagram.com/${INSTAGRAM}/`;
 export const IG_DM = `https://ig.me/m/${INSTAGRAM}`;
 
-export const formatCOP = (n: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+const cop = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+export const formatCOP = (n: number) => cop.format(n);

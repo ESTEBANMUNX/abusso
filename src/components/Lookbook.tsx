@@ -7,6 +7,9 @@ import { drawImageCover, getPositionClasses, createCylinderGeometry, createParti
 import { cylinderVertex, cylinderFragment, particleVertex, particleFragment } from '@/lib/shaders';
 
 const images = Array.from({ length: 12 }, (_, i) => `./lookbook/img${i + 1}.webp`);
+// En celular el atlas mide 2048 px: cada foto ocupa ~170 px, así que basta la versión pequeña.
+const atlasImages = typeof window !== 'undefined' && window.innerWidth < 768 ? images.map((s) => s.replace('/img', '/sm/img')) : images;
+const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
 const perspectives: (Perspective & { cta?: boolean })[] = [
   { title: 'Abusa del estilo', description: 'Ropa urbana · Jeans, gorras, bolsos, tracksuits, chaquetas, buzos y accesorios', position: 'top', cta: true },
@@ -97,6 +100,7 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
     let lastRotation = 0;
     let lastWidth = window.innerWidth;
     let visible = true;
+    let lastKey = '';
 
     const applyScale = () => {
       if (!cylinder) return;
@@ -118,6 +122,7 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
+        lastKey = '';
         // Fuera del lookbook el lienzo se oculta: en iPhone libera memoria gráfica.
         canvasEl.style.visibility = visible ? '' : 'hidden';
       },
@@ -125,19 +130,22 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
     );
 
     Promise.all(
-      images.map(
-        (src) =>
-          new Promise<HTMLImageElement | null>((res) => {
-            const img = new Image();
-            img.decoding = 'async';
-            img.onload = () => res(img);
-            img.onerror = () => res(null);
-            img.src = src;
-          })
-      )
-    ).then((imgs) => {
+      atlasImages.map(async (src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        try {
+          await img.decode(); // decodifica fuera del hilo principal
+          return img;
+        } catch {
+          return null;
+        }
+      })
+    ).then(async (imgs) => {
       if (disposed) return;
-      imgs.forEach((img, i) => {
+      // Una foto por tarea, para no bloquear la página en un solo golpe largo
+      for (let i = 0; i < imgs.length; i++) {
+        const img = imgs[i];
         const x0 = Math.floor((i / images.length) * atlas.width);
         const x1 = Math.floor(((i + 1) / images.length) * atlas.width);
         if (img) drawImageCover(ctx, img, x0, 0, x1 - x0, atlas.height);
@@ -145,7 +153,9 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
           ctx.fillStyle = '#1C2A5E';
           ctx.fillRect(x0, 0, x1 - x0, atlas.height);
         }
-      });
+        await nextTask();
+        if (disposed) return;
+      }
 
       const texture = new Texture(gl, { wrapS: gl.CLAMP_TO_EDGE, wrapT: gl.CLAMP_TO_EDGE, minFilter: gl.LINEAR, magFilter: gl.LINEAR, generateMipmaps: false });
       texture.image = atlas;
@@ -155,6 +165,8 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
       cylinder.setParent(scene);
       cylinder.rotation.y = 0.5;
       applyScale();
+      await nextTask();
+      if (disposed) return;
 
       for (let i = 0; i < particleConfig.numParticles; i++) {
         const { geometry: g, userData } = createParticleGeometry(gl, particleConfig, i, cylinderConfig.height);
@@ -210,6 +222,11 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
       const loop = () => {
         raf = requestAnimationFrame(loop);
         if (!visible || !cylinder) return;
+        // Solo redibuja si algo cambió: quieto no gasta batería ni bloquea la página
+        const key = `${cam.x},${cam.y},${cam.z},${look.y},${cylinder.rotation.y},${cylinder.scale.x},${window.innerWidth},${window.innerHeight}`;
+        const fading = particles.some((p) => (p.program.uniforms.uOpacity.value as number) > 0.002);
+        if (key === lastKey && !fading) return;
+        lastKey = key;
         camera.position.set(cam.x, cam.y, cam.z);
         camera.lookAt([0, look.y, 0]);
         const rot = cylinder.rotation.y;
@@ -261,7 +278,7 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
         <canvas ref={canvasRef} className={`block h-full w-full ${noGL ? 'hidden' : ''}`} />
         {noGL && (
           <div className="grid h-full w-full grid-cols-3 gap-1 opacity-30 md:grid-cols-4">
-            {images.map((src) => (
+            {atlasImages.map((src) => (
               <img key={src} src={src} alt="" className="h-full w-full object-cover" />
             ))}
           </div>
