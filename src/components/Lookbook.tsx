@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useDeferredEffect } from '@/lib/defer';
 import { createPortal } from 'react-dom';
 import { Renderer, Camera, Transform, Texture, Program, Mesh } from 'ogl';
 import { gsap, prefersReducedMotion, scrollToId } from '@/lib/gsap';
@@ -34,7 +35,8 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [noGL, setNoGL] = useState(false);
 
-  useEffect(() => {
+  // El 3D se monta en su propia tarea, separada del primer render
+  useDeferredEffect(() => {
     const canvasEl = canvasRef.current!;
     const container = containerRef.current!;
     const reduce = prefersReducedMotion();
@@ -268,7 +270,7 @@ export function Lookbook({ onReady }: { onReady: () => void }) {
       });
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [onReady]);
+  });
 
   return (
     <>

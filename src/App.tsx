@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Toaster } from 'sonner';
 import { categories } from '@/data/products';
+import { defer } from '@/lib/defer';
 import { gsap, ScrollTrigger, ScrollSmoother, prefersReducedMotion, finePointer } from '@/lib/gsap';
 import { CartDrawer, CartProvider } from '@/components/cart';
 import { Lookbook } from '@/components/Lookbook';
@@ -68,40 +69,6 @@ export default function App() {
     wrapper.addEventListener('mousedown', noFocusScrollOnMouse);
     wrapper.addEventListener('focusin', followKeyboardFocus);
 
-    const root = document.documentElement;
-    const sections = gsap.utils.toArray<HTMLElement>('.cat-section');
-    const paint = (bg: string, fg: string) => gsap.to(root, { '--bg': bg, '--fg': fg, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
-
-    // El telón de color aparece cuando termina el lookbook
-    const curtain = gsap.fromTo(
-      curtainRef.current,
-      { opacity: 0 },
-      { opacity: 1, ease: 'none', scrollTrigger: { trigger: '[aria-label="Lookbook"]', start: 'bottom 90%', end: 'bottom 20%', scrub: true } }
-    );
-
-    const triggers = sections.map((el) =>
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 55%',
-        end: 'bottom 55%',
-        onToggle: (s) => {
-          if (!s.isActive) return;
-          paint(el.dataset.bg!, el.dataset.fg!);
-          setActive(categories.some((c) => c.id === el.id) ? el.id : null);
-        },
-      })
-    );
-    const heroTrigger = ScrollTrigger.create({
-      trigger: '[aria-label="Lookbook"]',
-      start: 'top top',
-      end: 'bottom 55%',
-      onToggle: (s) => {
-        if (!s.isActive) return;
-        paint('#0B0B0C', '#EDEEE9');
-        setActive(null);
-      },
-    });
-
     // Recalcula posiciones cuando cambia el alto de la página (fuentes, carga completa).
     // En táctil (iPhone) NO se recalcula mientras se desliza: Safari frena el scroll y lo
     // devuelve atrás. Las fotos tienen proporción fija, así que no cambian el alto.
@@ -115,9 +82,6 @@ export default function App() {
     const ro = smoother ? new ResizeObserver(refresh) : null;
     ro?.observe(contentRef.current!);
     return () => {
-      triggers.forEach((t) => t.kill());
-      heroTrigger.kill();
-      curtain.scrollTrigger?.kill();
       smoother?.kill();
       window.clearTimeout(pending);
       ro?.disconnect();
@@ -125,6 +89,51 @@ export default function App() {
       wrapper.removeEventListener('mousedown', noFocusScrollOnMouse);
       wrapper.removeEventListener('focusin', followKeyboardFocus);
     };
+  }, []);
+
+
+  useEffect(() => {
+    // Colores por sección: en una tarea aparte, después del primer render
+    return defer(() => {
+      const root = document.documentElement;
+      const sections = gsap.utils.toArray<HTMLElement>('.cat-section');
+      const paint = (bg: string, fg: string) => gsap.to(root, { '--bg': bg, '--fg': fg, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
+
+      // El telón de color aparece cuando termina el lookbook
+      const curtain = gsap.fromTo(
+        curtainRef.current,
+        { opacity: 0 },
+        { opacity: 1, ease: 'none', scrollTrigger: { trigger: '[aria-label="Lookbook"]', start: 'bottom 90%', end: 'bottom 20%', scrub: true } }
+      );
+
+      const triggers = sections.map((el) =>
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 55%',
+          end: 'bottom 55%',
+          onToggle: (s) => {
+            if (!s.isActive) return;
+            paint(el.dataset.bg!, el.dataset.fg!);
+            setActive(categories.some((c) => c.id === el.id) ? el.id : null);
+          },
+        })
+      );
+      const heroTrigger = ScrollTrigger.create({
+        trigger: '[aria-label="Lookbook"]',
+        start: 'top top',
+        end: 'bottom 55%',
+        onToggle: (s) => {
+          if (!s.isActive) return;
+          paint('#0B0B0C', '#EDEEE9');
+          setActive(null);
+        },
+      });
+      return () => {
+        triggers.forEach((t) => t.kill());
+        heroTrigger.kill();
+        curtain.scrollTrigger?.kill();
+      };
+    });
   }, []);
 
   useEffect(() => {

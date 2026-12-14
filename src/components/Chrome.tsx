@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDeferredEffect } from '@/lib/defer';
 import { categories, IG_PROFILE } from '@/data/products';
 import { gsap, scrollToId, SplitText, prefersReducedMotion } from '@/lib/gsap';
 import { useCart } from './cart';
@@ -164,7 +165,7 @@ export function HowTo() {
 
 export function Footer() {
   const wordRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     if (prefersReducedMotion()) return;
     const split = new SplitText(wordRef.current!, { type: 'chars', mask: 'chars' });
     const t = gsap.from(split.chars, {
@@ -178,7 +179,7 @@ export function Footer() {
       t.kill();
       split.revert();
     };
-  }, []);
+  });
   return (
     <footer data-bg="#0B0B0C" data-fg="#EDEEE9" className="cat-section overflow-hidden px-5 pt-16 md:px-10" aria-label="Pie de página">
       <div className="flex flex-col gap-8 border-t-2 border-paper/80 pt-10 text-paper md:flex-row md:items-start md:justify-between">

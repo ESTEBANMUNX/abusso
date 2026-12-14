@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDeferredEffect } from '@/lib/defer';
 import type { Category } from '@/data/products';
 import { gsap, ScrollTrigger, SplitText, prefersReducedMotion, finePointer, reveal } from '@/lib/gsap';
 import { ProductCard, ProductRow } from './ProductCard';
@@ -7,7 +8,7 @@ import { Flat } from './Flat';
 /** Título de sección: las letras suben desde una línea de corte. */
 function SectionHead({ cat, tone = 'light' }: { cat: Category; tone?: 'light' | 'dark' }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     if (!ref.current || prefersReducedMotion()) return;
     const el = ref.current;
     let split: SplitText | null = null;
@@ -18,7 +19,7 @@ function SectionHead({ cat, tone = 'light' }: { cat: Category; tone?: 'light' | 
       { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.028 },
       () => split?.revert()
     );
-  }, []);
+  });
   return (
     <header className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
       <h2 ref={ref} className={`display [overflow-wrap:normal] ${cat.title.length > 12 ? 'text-[clamp(2.25rem,9.4vw,4.75rem)]' : 'text-[clamp(2.25rem,9.4vw,6rem)]'}`} style={{ color: 'var(--sec-fg)' }}>
@@ -56,7 +57,7 @@ function TrackSection({ cat }: { cat: Category }) {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
       const track = trackRef.current!;
@@ -69,7 +70,7 @@ function TrackSection({ cat }: { cat: Category }) {
       tl.from(track.querySelectorAll('.card-flat'), { rotate: -6, yPercent: 6, stagger: 0.08, ease: 'none' }, 0);
     });
     return () => mm.revert();
-  }, []);
+  });
   return (
     <Shell cat={cat} pad={false}>
       <div ref={pinRef} className="relative overflow-hidden px-5 pt-32 pb-24 md:px-10 min-[900px]:flex min-[900px]:h-svh min-[900px]:flex-col min-[900px]:justify-center min-[900px]:pt-20 min-[900px]:pb-6">
@@ -90,7 +91,7 @@ function TrackSection({ cat }: { cat: Category }) {
 /* 2 · Gorras: entran girando sobre su eje y se inclinan con el cursor */
 function FlipSection({ cat }: { cat: Category }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const cards = gsap.utils.toArray<HTMLElement>(gridRef.current!.children);
     let enter = () => {};
     const ctx = gsap.context(() => {
@@ -127,7 +128,7 @@ function FlipSection({ cat }: { cat: Category }) {
       ctx.revert();
       cleanups.forEach((f) => f());
     };
-  }, []);
+  });
   return (
     <Shell cat={cat}>
       <SectionHead cat={cat} tone="dark" />
@@ -146,7 +147,7 @@ function FlipSection({ cat }: { cat: Category }) {
 function StackSection({ cat }: { cat: Category }) {
   const pinRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)', () => {
       const cards = gsap.utils.toArray<HTMLElement>(cardsRef.current!.children);
@@ -163,7 +164,7 @@ function StackSection({ cat }: { cat: Category }) {
       tl.to({}, { duration: 0.4 });
     });
     return () => mm.revert();
-  }, []);
+  });
   return (
     <Shell cat={cat} pad={false}>
       <div ref={pinRef} className="px-5 pt-32 pb-24 md:flex md:h-svh md:flex-col md:px-10 md:pt-28 md:pb-10 max-md:[&_.stack-box]:h-auto">
@@ -182,7 +183,7 @@ function StackSection({ cat }: { cat: Category }) {
 function SplitSection({ cat }: { cat: Category }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
       const arts = gsap.utils.toArray<HTMLElement>(stageRef.current!.querySelectorAll('.stage-art'));
@@ -205,7 +206,7 @@ function SplitSection({ cat }: { cat: Category }) {
       blocks.forEach((b, i) => ScrollTrigger.create({ trigger: b, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && show(i) }));
     });
     return () => mm.revert();
-  }, []);
+  });
   return (
     <Shell cat={cat}>
       <SectionHead cat={cat} />
@@ -237,7 +238,7 @@ function SplitSection({ cat }: { cat: Category }) {
 /* 5 · Chaquetas: columnas a distinta velocidad */
 function ParallaxSection({ cat }: { cat: Category }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const cols = gsap.utils.toArray<HTMLElement>(gridRef.current!.children);
@@ -248,7 +249,7 @@ function ParallaxSection({ cat }: { cat: Category }) {
       return reveal(gridRef.current!.querySelectorAll('.card-art'), gridRef.current, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'expo.out', stagger: 0.12 });
     });
     return () => mm.revert();
-  }, []);
+  });
   return (
     <Shell cat={cat} className="md:pb-48">
       <SectionHead cat={cat} />
@@ -265,7 +266,7 @@ function ParallaxSection({ cat }: { cat: Category }) {
 function SwatchSection({ cat }: { cat: Category }) {
   const marqueeRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       const tween = gsap.to(marqueeRef.current, { xPercent: -50, ease: 'none', duration: 18, repeat: -1 });
@@ -285,7 +286,7 @@ function SwatchSection({ cat }: { cat: Category }) {
       undo();
       ctx.revert();
     };
-  }, []);
+  });
   const word = 'Felpa pesada · Hombro caído · Capucha doble · ';
   return (
     <Shell cat={cat} pad={false} className="overflow-hidden py-24 md:py-32">
@@ -313,7 +314,7 @@ function SwatchSection({ cat }: { cat: Category }) {
 /* 7 · Accesorios: fichas magnéticas */
 function MagnetSection({ cat }: { cat: Category }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useDeferredEffect(() => {
     const cards = gsap.utils.toArray<HTMLElement>(gridRef.current!.children);
     let enter = () => {};
     const ctx = gsap.context(() => {
@@ -354,7 +355,7 @@ function MagnetSection({ cat }: { cat: Category }) {
       ctx.revert();
       cleanups.forEach((f) => f());
     };
-  }, []);
+  });
   return (
     <Shell cat={cat}>
       <SectionHead cat={cat} tone="dark" />
