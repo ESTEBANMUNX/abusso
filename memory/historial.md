@@ -39,3 +39,8 @@
 ## Seguridad
 - GitHub Pages no permite cabeceras propias: X-Frame-Options y caché larga quedan para Cloudflare (`public/_headers`).
 - `<meta name="referrer">` ya puesto. H1 estático en `index.html` para buscadores.
+
+## Anuncio de prueba (dic 2026)
+Aprobado por el dueño: foto feed 4:5 ("ABUSA / DEL ESTILO" + 3 fotos en abanico con etiqueta de color por sección) y Reel 9:16 de 12 s
+(intro, 5 cortes con franja de color, cierre "Pide por DM"). Hecho con HTML + GSAP, cuadro a cuadro con Playwright y ffmpeg.
+Sin precios ni envíos (no confirmados). Skills usadas: ad-creative y social (coreyhaines31/marketingskills).
