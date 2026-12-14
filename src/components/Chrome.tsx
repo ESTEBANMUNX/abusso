@@ -13,12 +13,45 @@ function IconBag() {
   );
 }
 
+const dateFmt = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', weekday: 'short', day: 'numeric', month: 'short' });
+const dayText = () => dateFmt.format(new Date()).replace(/\./g, '');
+
+/** Fecha de hoy en hora de Colombia; se actualiza sola si la página queda abierta a medianoche. */
+function useToday() {
+  const [text, setText] = useState(dayText);
+  useEffect(() => {
+    const id = setInterval(() => setText(dayText()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return text;
+}
+
 export function Nav({ active }: { active: string | null }) {
   const { count, setOpen, registerTarget, bump } = useCart();
   const btnRef = useRef<HTMLButtonElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => registerTarget(btnRef.current), [registerTarget]);
+
+  // Al bajar, la palabra se recoge en un monograma y aparece la línea "ciudad · fecha".
+  const [mono, setMono] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      setMono(window.scrollY > 140);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  const today = useToday();
 
   // El botón "recibe" la prenda: pequeño golpe de escala.
   useEffect(() => {
@@ -39,10 +72,17 @@ export function Nav({ active }: { active: string | null }) {
             e.preventDefault();
             scrollToId('top');
           }}
-          className="display text-[1.6rem] tracking-[-0.04em]"
+          className="logo flex items-center"
+          data-mono={mono ? '' : undefined}
           aria-label="Abusso, ir al inicio"
         >
-          Abusso
+          <span className="display logo-word flex text-[1.6rem] tracking-[-0.04em]" aria-hidden>
+            <span className="logo-a">A</span>
+            <span className="logo-rest">busso</span>
+          </span>
+          <span className="label logo-place tnum whitespace-nowrap" aria-hidden>
+            Tunja, Boyacá, CO · {today}
+          </span>
         </a>
         <nav aria-label="Categorías" className="hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -205,7 +245,7 @@ export function Footer() {
             </li>
           ))}
         </ul>
-        <p className="label tnum max-w-[30ch] text-paper/55">Precios en pesos colombianos (COP). © {new Date().getFullYear()} Abusso.</p>
+        <p className="label tnum max-w-[30ch] text-paper/55">Hecho en Tunja, Boyacá, Colombia. Precios en pesos colombianos (COP). © {new Date().getFullYear()} Abusso.</p>
       </div>
       <div ref={wordRef} aria-hidden className="display mt-10 text-center text-[16.5vw] leading-[0.8] whitespace-nowrap text-paper select-none">
         Abusso

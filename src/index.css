@@ -252,3 +252,60 @@ dialog.cart.is-open .cart-panel {
     opacity: 1;
   }
 }
+
+/* Logo: "Abusso" → monograma A + "Tunja, Boyacá, CO · fecha" al bajar */
+.logo-a {
+  position: relative;
+  display: inline-block;
+}
+.logo-a::after {
+  content: '';
+  position: absolute;
+  inset: -0.16em -0.2em -0.1em;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  opacity: 0;
+  transform: scale(1.35);
+  transition: opacity 300ms var(--ease-out), transform 450ms var(--ease-out);
+}
+.logo-rest {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 6em;
+  clip-path: inset(0 0 0 0);
+  transition: max-width 450ms var(--ease-out), clip-path 350ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.logo {
+  position: relative;
+  min-width: 8.75rem; /* el menú no se mueve cuando el logo se recoge */
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .logo-place { display: none; } /* ahí no cabe junto al menú */
+}
+.logo-place {
+  position: absolute;
+  left: 2.75rem;
+  top: 50%;
+  margin-top: -0.6em;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-out), transform 450ms var(--ease-out);
+}
+.logo[data-mono] .logo-rest {
+  max-width: 0;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.logo[data-mono] .logo-a::after {
+  opacity: 1;
+  transform: none;
+}
+.logo[data-mono] .logo-place {
+  opacity: 0.85;
+  transform: none;
+  transition-delay: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-a::after, .logo-rest, .logo-place { transition: none; }
+}
