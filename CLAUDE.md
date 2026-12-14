@@ -1,6 +1,6 @@
 # Memoria del proyecto: Abusso
 
-Tienda web de streetwear "Abusso" (Instagram @abusso__), Colombia, precios en COP.
+Tienda web de streetwear "Abusso" (Instagram @abusso__), de Tunja, Boyacá, Colombia. Precios en COP.
 No hay pagos en la web: el cliente arma un carrito y el pedido se envía por DM de Instagram.
 Habla siempre en español con el dueño. Detalle e historial: `memory/`.
 

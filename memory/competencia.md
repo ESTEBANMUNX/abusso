@@ -19,4 +19,4 @@ No se pudo: Undergold (no se encontró su dominio), Palace (redirige a usa.palac
 1. Ficha de producto completa (tallas agotadas, guía de tallas, botón fijo en móvil, acordeón envíos/cambios).
 2. Franja de confianza (envíos, pagos Nequi/Daviplata/contraentrega, cambios).
 3. Sección "Próximo drop" con cuenta regresiva y aviso por Instagram/WhatsApp.
-4. "Combínalo con…". 5. Logo → monograma al hacer scroll + "[ciudad del dueño, por confirmar], CO · fecha". 6. 404 con actitud + menú móvil a pantalla completa.
+4. "Combínalo con…". 5. Logo → monograma al hacer scroll + "Tunja, Boyacá, CO · fecha". 6. 404 con actitud + menú móvil a pantalla completa.
